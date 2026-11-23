@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WebSlinger 🕷️ — Help Center Link Checker</title>
+  <style>
+    :root {
+      --primary:        #1b2f7a;
+      --primary-dark:   #0f1d54;
+      --primary-light:  #e9ecf9;
+      --accent:         #b3121f;
+      --accent-dark:    #8a0d18;
+      --broken:         #c0392b;
+      --broken-bg:      #fdf3f2;
+      --broken-border:  #f5c6c0;
+      --redirect:       #d68910;
+      --redirect-bg:    #fef9f0;
+      --redirect-border:#fdd8a8;
+      --login:          #7d3c98;
+      --login-bg:       #f5f0fb;
+      --login-border:   #d7bff0;
+      --ok:             #1e8449;
+      --ok-bg:          #f0faf4;
+      --ok-border:      #a8d8b8;
+      --text:           #1d2226;
+      --text-muted:     #666;
+      --border:         #e0e0e0;
+      --bg:             #f3f2ef;
+      --card:           #ffffff;
+      --radius:         10px;
+      --shadow:         0 2px 10px rgba(0,0,0,0.09);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 100% 0%, rgba(179,18,31,0.06) 0%, transparent 45%),
+        radial-gradient(circle at 0% 100%, rgba(27,47,122,0.07) 0%, transparent 45%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* Faint radiating web-line watermark, purely decorative */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.05;
+      background-image: repeating-conic-gradient(
+        from 0deg at 100% 0%,
+        var(--primary) 0deg 1.2deg,
+        transparent 1.2deg 15deg
+      );
+      -webkit-mask-image: radial-gradient(circle at 100% 0%, #000 0%, transparent 60%);
+      mask-image: radial-gradient(circle at 100% 0%, #000 0%, transparent 60%);
+    }
+
+    /* ---- Header ---- */
+    header {
+      background: linear-gradient(120deg, var(--primary-dark) 0%, var(--primary) 100%);
+      border-bottom: 3px solid var(--accent);
+      padding: 20px 28px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      position: relative;
+      z-index: 1;
+      box-shadow: 0 2px 16px rgba(15,29,84,.25);
+    }
+    .header-badge {
+      width: 44px; height: 44px;
+      background: radial-gradient(circle at 30% 30%, var(--accent) 0%, var(--accent-dark) 100%);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem; flex-shrink: 0;
+      box-shadow: 0 0 0 3px rgba(255,255,255,.18), 0 3px 10px rgba(0,0,0,.35);
+    }
+    header h1 { font-size: 1.3rem; font-weight: 800; color: #fff; letter-spacing: .02em; }
+    header p  { font-size: 0.83rem; color: rgba(255,255,255,.78); margin-top: 3px; }
+    .guide-link {
+      margin-left: auto;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 16px;
+      border-radius: 100px;
+      font-size: 0.85rem; font-weight: 600;
+      color: #fff;
+      background: rgba(255,255,255,.14);
+      border: 1px solid rgba(255,255,255,.3);
+      text-decoration: none;
+      transition: background .15s;
+      flex-shrink: 0;
+    }
+    .guide-link:hover { background: rgba(255,255,255,.24); }
+
+    /* ---- Layout ---- */
+    main {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 40px 16px 48px;
+      position: relative;
+      z-index: 1;
+    }
+    .stack {
+      width: 100%;
+      max-width: 660px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* ---- Cards ---- */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--primary);
+      padding: 28px 28px 24px;
+      position: relative;
+    }
+    .card-title {
+      font-size: 1rem; font-weight: 700;
+      margin-bottom: 20px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .hidden { display: none !important; }
+
+    /* ---- Drop zone ---- */
+    .drop-zone {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 36px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color .2s, background .2s;
+      user-select: none;
+    }
+    .drop-zone:hover, .drop-zone.over {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+    .drop-icon { font-size: 2.4rem; margin-bottom: 10px; }
+    .drop-zone p { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 4px; }
+    .drop-zone strong { color: var(--text); }
+    .browse { color: var(--primary); cursor: pointer; text-decoration: underline; }
+
+    .file-pill {
+      display: flex; align-items: center; gap: 10px;
+      margin-top: 14px;
+      padding: 10px 14px;
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      border-radius: 8px;
+      font-size: 0.875rem;
+    }
+    .file-pill .remove {
+      margin-left: auto; cursor: pointer;
+      color: var(--text-muted); font-size: 1rem; line-height: 1;
+    }
+    .file-pill .remove:hover { color: var(--broken); }
+
+    /* ---- Buttons ---- */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: 8px; padding: 11px 26px;
+      border-radius: 100px; font-size: 0.9rem; font-weight: 600;
+      cursor: pointer; border: none; transition: all .15s; text-decoration: none;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-dark);
+      box-shadow: 0 4px 14px rgba(27,47,122,.35);
+      transform: translateY(-1px);
+    }
+    .btn-primary:disabled { background: #dfe2ee; color: #9aa1bd; cursor: not-allowed; }
+    .btn-outline {
+      background: transparent; color: var(--primary);
+      border: 1.5px solid var(--primary);
+    }
+    .btn-outline:hover { background: var(--primary-light); }
+    .btn-full { width: 100%; margin-top: 16px; }
+    .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn-row .btn { flex: 1; min-width: 140px; }
+
+    /* Contextual card accents */
+    #progress-card { border-top-color: var(--accent); }
+    #results-card  { border-top-color: var(--ok); }
+    #error-card    { border-top-color: var(--broken); }
+
+    /* ---- Progress ---- */
+    .phase-name {
+      font-size: 0.9rem; font-weight: 600; margin-bottom: 8px;
+    }
+    .sub-label {
+      font-size: 0.8rem; color: var(--text-muted); margin-bottom: 10px;
+    }
+    .bar-wrap {
+      background: #e9ecef;
+      border-radius: 100px; height: 10px; overflow: hidden;
+      margin-bottom: 6px;
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary) 0%, var(--accent) 100%);
+      border-radius: 100px;
+      transition: width .3s ease;
+      width: 0%;
+    }
+    .bar-fill.spin {
+      width: 38%;
+      animation: spin-bar 1.4s infinite ease-in-out;
+    }
+    @keyframes spin-bar {
+      0%   { transform: translateX(-160%); }
+      100% { transform: translateX(380%); }
+    }
+    .bar-count {
+      font-size: 0.78rem; color: var(--text-muted);
+      text-align: right; margin-bottom: 18px;
+    }
+
+    /* ---- Log feed ---- */
+    .log-label {
+      font-size: 0.75rem; font-weight: 600; text-transform: uppercase;
+      letter-spacing: .05em; color: var(--text-muted); margin-bottom: 8px;
+    }
+    .log-feed {
+      background: #1a1d21;
+      border-radius: 7px;
+      padding: 12px 14px;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 0.78rem;
+      color: #ced4da;
+      max-height: 145px;
+      overflow-y: auto;
+      scroll-behavior: smooth;
+    }
+    .log-line { padding: 1px 0; line-height: 1.55; }
+    .log-line.info  { color: #74c0fc; }
+    .log-line.warn  { color: #ffd43b; }
+    .log-line.error { color: #ff6b6b; }
+    .log-ts { color: #636e72; margin-right: 6px; }
+
+    /* ---- Stats grid ---- */
+    .duration { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 18px; }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .stat {
+      border-radius: 8px; padding: 14px 12px;
+      text-align: center; border: 1px solid var(--border);
+      background: #fafafa;
+    }
+    .stat .val  { font-size: 1.8rem; font-weight: 700; line-height: 1.1; }
+    .stat .lbl  { font-size: 0.72rem; color: var(--text-muted); margin-top: 4px; }
+    .stat.broken   { background: var(--broken-bg);   border-color: var(--broken-border);   }
+    .stat.broken   .val { color: var(--broken);   }
+    .stat.redirect { background: var(--redirect-bg); border-color: var(--redirect-border); }
+    .stat.redirect .val { color: var(--redirect); }
+    .stat.login    { background: var(--login-bg);    border-color: var(--login-border);    }
+    .stat.login    .val { color: var(--login);    }
+    .stat.good     { background: var(--ok-bg);       border-color: var(--ok-border);       }
+    .stat.good     .val { color: var(--ok);       }
+    .stat.neutral  .val { color: var(--text);     }
+
+    /* ---- Error ---- */
+    .error-msg {
+      font-size: 0.9rem; color: var(--broken); margin-bottom: 16px;
+      padding: 12px; background: var(--broken-bg);
+      border: 1px solid var(--broken-border); border-radius: 8px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 16px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      background: var(--card);
+      position: relative;
+      z-index: 1;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-badge">🕷️</div>
+  <div>
+    <h1>WebSlinger</h1>
+    <p>Crawls your help center's web, catching every broken or redirected link</p>
+  </div>
+  <a class="guide-link" href="/guide" target="_blank" rel="noopener">📖 User Guide</a>
+</header>
+
+<main>
+  <div class="stack">
+
+    <!-- ── Upload card ── -->
+    <div id="upload-card" class="card">
+      <div class="card-title">📂 Upload Article List</div>
+
+      <div id="drop-zone" class="drop-zone">
+        <div class="drop-icon">📄</div>
+        <p><strong>Drag &amp; drop</strong> your Excel (.xlsx) or CSV file here</p>
+        <p>or <span class="browse" id="browse-link">browse files</span></p>
+        <input id="file-input" type="file" accept=".xlsx,.xls,.csv" style="display:none">
+      </div>
+
+      <div id="file-pill" class="file-pill hidden">
+        <span>📋</span>
+        <span id="file-pill-name"></span>
+        <span class="remove" title="Remove" id="remove-btn">✕</span>
+      </div>
+
+      <button id="scan-btn" class="btn btn-primary btn-full" disabled onclick="startScan()">
+        🔍&nbsp; Start Scan
+      </button>
+    </div>
+
+    <!-- ── Progress card ── -->
+    <div id="progress-card" class="card hidden">
+      <div class="card-title">🕸️ Scan in Progress</div>
+
+      <div id="phase-name" class="phase-name">Suiting up…</div>
+      <div id="sub-label" class="sub-label"></div>
+
+      <div class="bar-wrap">
+        <div id="bar-fill" class="bar-fill spin"></div>
+      </div>
+      <div id="bar-count" class="bar-count"></div>
+
+      <div class="log-label">Activity log</div>
+      <div id="log-feed" class="log-feed">
+        <div class="log-line info"><span class="log-ts">--:--:--</span>Web's clear. Ready when you are…</div>
+      </div>
+    </div>
+
+    <!-- ── Results card ── -->
+    <div id="results-card" class="card hidden">
+      <div class="card-title">✅ Scan Complete</div>
+      <div id="duration" class="duration"></div>
+
+      <div id="stats-grid" class="stats-grid"></div>
+
+      <div class="btn-row">
+        <a id="download-btn" class="btn btn-primary" href="/download" download="broken_links.xlsx">
+          ⬇️&nbsp; Download Report
+        </a>
+        <button class="btn btn-outline" onclick="resetUI()">
+          🔄&nbsp; Scan Another File
+        </button>
+      </div>
+    </div>
+
+    <!-- ── Error card ── -->
+    <div id="error-card" class="card hidden">
+      <div class="card-title">❌ Scan Failed</div>
+      <div id="error-msg" class="error-msg"></div>
+      <button class="btn btn-outline" onclick="resetUI()">Try Again</button>
+    </div>
+
+  </div><!-- .stack -->
+</main>
+
+<footer>WebSlinger 🕷️ · running locally at http://127.0.0.1:5000</footer>
+
+<script>
+  // ── State ──────────────────────────────────────────────────────────────────
+  let selectedFile = null;
+  let evtSrc = null;
+  let phaseTotal = 0;
+
+  // ── File selection ─────────────────────────────────────────────────────────
+  const dropZone  = document.getElementById('drop-zone');
+  const fileInput = document.getElementById('file-input');
+
+  dropZone.addEventListener('dragover',  e => { e.preventDefault(); dropZone.classList.add('over'); });
+  dropZone.addEventListener('dragleave', ()  => dropZone.classList.remove('over'));
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.classList.remove('over');
+    if (e.dataTransfer.files[0]) setFile(e.dataTransfer.files[0]);
+  });
+  dropZone.addEventListener('click', e => {
+    if (e.target.id !== 'browse-link' && e.target !== dropZone && !dropZone.contains(e.target)) return;
+    fileInput.click();
+  });
+  document.getElementById('browse-link').addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', () => { if (fileInput.files[0]) setFile(fileInput.files[0]); });
+  document.getElementById('remove-btn').addEventListener('click', clearFile);
+
+  function setFile(f) {
+    selectedFile = f;
+    document.getElementById('file-pill-name').textContent = f.name;
+    document.getElementById('file-pill').classList.remove('hidden');
+    document.getElementById('scan-btn').disabled = false;
+  }
+  function clearFile() {
+    selectedFile = null;
+    fileInput.value = '';
+    document.getElementById('file-pill').classList.add('hidden');
+    document.getElementById('scan-btn').disabled = true;
+  }
+
+  // ── Scan ───────────────────────────────────────────────────────────────────
+  async function startScan() {
+    if (!selectedFile) return;
+
+    const fd = new FormData();
+    fd.append('file', selectedFile);
+
+    document.getElementById('scan-btn').disabled = true;
+
+    try {
+      const res  = await fetch('/upload', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (!res.ok) { showError(data.error || 'Upload failed'); return; }
+    } catch (err) {
+      showError('Could not reach the server: ' + err.message);
+      return;
+    }
+
+    document.getElementById('upload-card').classList.add('hidden');
+    document.getElementById('progress-card').classList.remove('hidden');
+    openSSE();
+  }
+
+  function openSSE() {
+    if (evtSrc) evtSrc.close();
+    evtSrc = new EventSource('/progress');
+    evtSrc.onmessage = e => handleEvent(JSON.parse(e.data));
+    evtSrc.onerror   = () => { if (evtSrc.readyState === EventSource.CLOSED) addLog('Connection closed', 'warn'); };
+  }
+
+  // ── Event handling ─────────────────────────────────────────────────────────
+  function handleEvent(msg) {
+    switch (msg.event) {
+      case 'start':
+        addLog(`Loaded ${msg.total_articles} article${msg.total_articles === 1 ? '' : 's'}`, 'info');
+        setBar(null, 0, 0, `Scouting ${msg.total_articles} articles before swinging in…`);
+        break;
+
+      case 'phase': {
+        phaseTotal = msg.total;
+        const displayName = msg.name === 'Fetching articles' ? 'Scouting Articles'
+                           : msg.name === 'Validating links'  ? 'Testing the Web'
+                           : msg.name;
+        setBar(displayName, 0, msg.total,
+          msg.name === 'Fetching articles'
+            ? `Web-slinging through ${msg.total} articles…`
+            : `Testing every strand of the web — duplicates skipped (${msg.total} unique URLs)`
+        );
+        addLog(`${displayName} — ${msg.total} items`, 'info');
+        break;
+      }
+
+      case 'tick':
+        setBar(null, msg.current, msg.total, null);
+        break;
+
+      case 'log':
+        addLog(msg.message, msg.level || 'info');
+        break;
+
+      case 'complete':
+        if (evtSrc) evtSrc.close();
+        showResults(msg.stats);
+        break;
+
+      case 'error':
+        if (evtSrc) evtSrc.close();
+        showError(msg.message);
+        break;
+
+      case 'ping':
+        break; // keep-alive, ignore
+    }
+  }
+
+  // ── Progress bar ───────────────────────────────────────────────────────────
+  function setBar(phaseName, current, total, subText) {
+    const fill  = document.getElementById('bar-fill');
+    const name  = document.getElementById('phase-name');
+    const sub   = document.getElementById('sub-label');
+    const count = document.getElementById('bar-count');
+
+    if (phaseName !== null) name.textContent = phaseName;
+    if (subText    !== null && subText !== undefined) sub.textContent = subText;
+
+    if (total > 0) {
+      const pct = Math.round((current / total) * 100);
+      fill.classList.remove('spin');
+      fill.style.width = pct + '%';
+      count.textContent = `${current} of ${total} (${pct}%)`;
+    } else {
+      fill.classList.add('spin');
+      fill.style.width = '0%';
+      count.textContent = '';
+    }
+  }
+
+  // ── Log feed ───────────────────────────────────────────────────────────────
+  function addLog(message, level) {
+    const feed = document.getElementById('log-feed');
+    const el   = document.createElement('div');
+    el.className = 'log-line ' + (level || 'info');
+    const t = new Date().toLocaleTimeString('en-US', { hour12:false, hour:'2-digit', minute:'2-digit', second:'2-digit' });
+    el.innerHTML = `<span class="log-ts">${t}</span>${escHtml(message)}`;
+    feed.appendChild(el);
+    while (feed.children.length > 80) feed.removeChild(feed.firstChild);
+    feed.scrollTop = feed.scrollHeight;
+  }
+  function escHtml(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  // ── Results ────────────────────────────────────────────────────────────────
+  function showResults(s) {
+    document.getElementById('progress-card').classList.add('hidden');
+    document.getElementById('results-card').classList.remove('hidden');
+
+    if (s.duration_seconds) {
+      const sec = s.duration_seconds;
+      const dur = sec < 60 ? `${sec}s` : `${Math.floor(sec/60)}m ${Math.round(sec%60)}s`;
+      document.getElementById('duration').textContent = `Completed in ${dur}`;
+    }
+
+    const broken  = (s.broken_links   || 0);
+    const issues  = (s.articles_with_issues || 0);
+    const redirs  = (s.redirects      || 0);
+    const logins  = (s.login_walls    || 0);
+
+    const cards = [
+      { val: s.articles_scanned         || 0, lbl: 'Articles Scanned',      cls: 'neutral' },
+      { val: s.internal_links_found     || 0, lbl: 'Links Found',           cls: 'neutral' },
+      { val: s.unique_links_validated   || 0, lbl: 'Unique Links Checked',  cls: 'neutral' },
+      { val: broken,                          lbl: 'Broken Links',          cls: broken  > 0 ? 'broken'   : 'good'    },
+      { val: redirs,                          lbl: 'Redirects',             cls: redirs  > 0 ? 'redirect' : 'neutral' },
+      { val: logins,                          lbl: 'Login Walls',           cls: logins  > 0 ? 'login'    : 'neutral' },
+      { val: issues,                          lbl: 'Articles with Issues',  cls: issues  > 0 ? 'broken'   : 'good'    },
+    ];
+
+    const grid = document.getElementById('stats-grid');
+    grid.innerHTML = '';
+    cards.forEach(c => {
+      const el = document.createElement('div');
+      el.className = 'stat ' + c.cls;
+      el.innerHTML = `<div class="val">${c.val}</div><div class="lbl">${c.lbl}</div>`;
+      grid.appendChild(el);
+    });
+  }
+
+  // ── Error ──────────────────────────────────────────────────────────────────
+  function showError(msg) {
+    document.getElementById('progress-card').classList.add('hidden');
+    document.getElementById('upload-card').classList.add('hidden');
+    document.getElementById('error-card').classList.remove('hidden');
+    document.getElementById('error-msg').textContent = msg;
+  }
+
+  // ── Reset ──────────────────────────────────────────────────────────────────
+  function resetUI() {
+    selectedFile = null;
+    if (evtSrc) { evtSrc.close(); evtSrc = null; }
+    fileInput.value = '';
+
+    clearFile();
+
+    const fill = document.getElementById('bar-fill');
+    fill.style.width = '0%'; fill.classList.add('spin');
+    document.getElementById('phase-name').textContent = 'Suiting up…';
+    document.getElementById('sub-label').textContent  = '';
+    document.getElementById('bar-count').textContent  = '';
+    document.getElementById('log-feed').innerHTML =
+      '<div class="log-line info"><span class="log-ts">--:--:--</span>Web\'s clear. Ready when you are…</div>';
+
+    ['results-card','error-card','progress-card'].forEach(id =>
+      document.getElementById(id).classList.add('hidden'));
+    document.getElementById('upload-card').classList.remove('hidden');
+  }
+</script>
+</body>
+</html>

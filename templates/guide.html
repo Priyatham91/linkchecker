@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Guide — WebSlinger 🕷️</title>
+  <style>
+    :root {
+      --primary:        #1b2f7a;
+      --primary-dark:   #0f1d54;
+      --primary-light:  #e9ecf9;
+      --accent:         #b3121f;
+      --accent-dark:    #8a0d18;
+      --text:           #1d2226;
+      --text-muted:     #666;
+      --border:         #e0e0e0;
+      --bg:             #f3f2ef;
+      --card:           #ffffff;
+      --radius:         10px;
+      --shadow:         0 2px 10px rgba(0,0,0,0.09);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(120deg, var(--primary-dark) 0%, var(--primary) 100%);
+      border-bottom: 3px solid var(--accent);
+      padding: 20px 28px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 2px 16px rgba(15,29,84,.25);
+    }
+    .header-badge {
+      width: 40px; height: 40px;
+      background: radial-gradient(circle at 30% 30%, var(--accent) 0%, var(--accent-dark) 100%);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.35rem; flex-shrink: 0;
+      box-shadow: 0 0 0 3px rgba(255,255,255,.18), 0 3px 10px rgba(0,0,0,.35);
+    }
+    header h1 { margin: 0; font-size: 1.2rem; font-weight: 800; color: #fff; }
+
+    .layout {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 32px 24px 64px;
+      display: flex;
+      align-items: flex-start;
+      gap: 28px;
+    }
+
+    nav.toc {
+      position: sticky;
+      top: 32px;
+      flex: 0 0 220px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px 20px;
+      max-height: calc(100vh - 64px);
+      overflow-y: auto;
+    }
+    nav.toc .toc-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+    nav.toc ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    nav.toc ul ul {
+      padding-left: 14px;
+    }
+    nav.toc li { margin: 0; }
+    nav.toc a {
+      display: block;
+      padding: 5px 0;
+      font-size: 0.87rem;
+      color: var(--text);
+      text-decoration: none;
+      border-left: 2px solid transparent;
+      padding-left: 10px;
+      margin-left: -10px;
+    }
+    nav.toc a:hover {
+      color: var(--primary);
+      border-left-color: var(--accent);
+      background: var(--primary-light);
+      border-radius: 4px;
+    }
+
+    main {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .doc {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--primary);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 32px 36px;
+    }
+
+    .doc h1 { font-size: 1.6rem; margin-top: 0; }
+    .doc h2 {
+      font-size: 1.2rem;
+      margin-top: 2em;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc h3 { font-size: 1.02rem; margin-top: 1.6em; color: var(--primary-dark); }
+    .doc p, .doc li { font-size: 0.94rem; color: var(--text); }
+    .doc a { color: var(--primary); }
+    .doc code {
+      background: var(--primary-light);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.85em;
+    }
+    .doc blockquote {
+      margin: 1em 0;
+      padding: 10px 16px;
+      background: var(--primary-light);
+      border-left: 3px solid var(--primary);
+      border-radius: 6px;
+      color: var(--text);
+    }
+    .doc table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 1em 0;
+      font-size: 0.9rem;
+    }
+    .doc th, .doc td {
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      text-align: left;
+    }
+    .doc th { background: var(--primary-light); }
+
+    @media (max-width: 780px) {
+      .layout { flex-direction: column; }
+      nav.toc { position: static; width: 100%; flex-basis: auto; max-height: none; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-badge">🕷️</div>
+  <h1>WebSlinger — User Guide</h1>
+</header>
+
+<div class="layout">
+  <nav class="toc">
+    <div class="toc-title">On this page</div>
+    {{ toc|safe }}
+  </nav>
+
+  <main>
+    <div class="doc">
+      {{ content|safe }}
+    </div>
+  </main>
+</div>
+
+</body>
+</html>

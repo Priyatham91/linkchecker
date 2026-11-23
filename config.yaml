@@ -1,0 +1,25 @@
+# CodeSearch code-search integration.
+# Set to your internal CodeSearch base URL to add "Search in CodeSearch" links in the report.
+# Leave blank to disable the CodeSearch columns.
+codesearch_base_url: "https://codesearch.example.com/results"
+
+internal_domains:
+  - www.exampleco.com
+  - exampleco.com
+  - help.exampleco.com
+
+max_workers: 5
+
+request_timeout: 15
+
+retry_attempts: 2
+
+# Milliseconds to wait between requests per worker thread (0 = no delay).
+# Increase to 500–2000 when scanning public sites to reduce bot-detection risk.
+# Set to 0 when running against an internal staging environment or CMS API.
+request_delay_ms: 500
+
+user_agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36
+
+# Optional: session cookie to authenticate requests (paste from browser DevTools)
+# session_cookie: ""
