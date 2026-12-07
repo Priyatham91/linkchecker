@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675">
+<rect width="1200" height="675" fill="#f3f5f8"/><rect x="0" y="0" width="1200" height="48" fill="#1f4e79"/>
+<text x="32" y="31" fill="#fff" font-family="Arial,sans-serif" font-size="18" font-weight="700">WEBSLINGER • DASHBOARD</text>
+<text x="1165" y="30" text-anchor="end" fill="#d9e8f5" font-family="Arial,sans-serif" font-size="13">SAMPLE RUN • FICTIONAL TEST ARTICLE</text>
+<rect x="32" y="70" width="1136" height="84" rx="8" fill="#fff" stroke="#d6dce5"/>
+<text x="55" y="101" fill="#27364b" font-family="Arial,sans-serif" font-size="13">ARTICLES SCANNED</text><text x="55" y="137" fill="#1f4e79" font-family="Arial,sans-serif" font-size="29" font-weight="700">1</text>
+<text x="260" y="101" fill="#27364b" font-family="Arial,sans-serif" font-size="13">UNIQUE URLS CHECKED</text><text x="260" y="137" fill="#1f4e79" font-family="Arial,sans-serif" font-size="29" font-weight="700">3</text>
+<text x="515" y="101" fill="#27364b" font-family="Arial,sans-serif" font-size="13">BROKEN</text><text x="515" y="137" fill="#c00000" font-family="Arial,sans-serif" font-size="29" font-weight="700">1</text>
+<text x="710" y="101" fill="#27364b" font-family="Arial,sans-serif" font-size="13">REDIRECTS</text><text x="710" y="137" fill="#c55a11" font-family="Arial,sans-serif" font-size="29" font-weight="700">1</text>
+<text x="900" y="101" fill="#27364b" font-family="Arial,sans-serif" font-size="13">ARTICLES WITH ISSUES</text><text x="900" y="137" fill="#806000" font-family="Arial,sans-serif" font-size="29" font-weight="700">1</text>
+<rect x="32" y="177" width="1136" height="452" rx="8" fill="#fff" stroke="#d6dce5"/>
+<text x="55" y="213" fill="#1f2937" font-family="Arial,sans-serif" font-size="19" font-weight="700">Articles with issues</text>
+<rect x="55" y="235" width="1090" height="42" fill="#1f4e79"/>
+<text x="70" y="262" fill="#fff" font-family="Arial,sans-serif" font-size="14" font-weight="700">SOURCE ARTICLE</text><text x="725" y="262" fill="#fff" font-family="Arial,sans-serif" font-size="14" font-weight="700">BROKEN</text><text x="845" y="262" fill="#fff" font-family="Arial,sans-serif" font-size="14" font-weight="700">REDIRECTS</text><text x="1015" y="262" fill="#fff" font-family="Arial,sans-serif" font-size="14" font-weight="700">REVIEW</text>
+<rect x="55" y="277" width="1090" height="52" fill="#fff"/><text x="70" y="309" fill="#0563c1" font-family="Arial,sans-serif" font-size="15">Set up an event | Help Center</text><text x="755" y="309" fill="#c00000" font-family="Arial,sans-serif" font-size="15">1</text><text x="885" y="309" fill="#c55a11" font-family="Arial,sans-serif" font-size="15">1</text><text x="1040" y="309" fill="#27364b" font-family="Arial,sans-serif" font-size="15">0</text>
+<text x="55" y="568" fill="#596579" font-family="Arial,sans-serif" font-size="14">Sample run: one fictional article, three internal links.</text>
+<text x="55" y="598" fill="#596579" font-family="Arial,sans-serif" font-size="13">Illustrative preview of report data; not a screenshot of the running app.</text></svg>

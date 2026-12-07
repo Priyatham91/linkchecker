@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675">
+<rect width="1200" height="675" fill="#f3f5f8"/><rect x="0" y="0" width="1200" height="48" fill="#1f4e79"/>
+<text x="32" y="31" fill="#fff" font-family="Arial,sans-serif" font-size="18" font-weight="700">WEBSLINGER • LINK TEXT REVIEW</text>
+<text x="1165" y="30" text-anchor="end" fill="#d9e8f5" font-family="Arial,sans-serif" font-size="13">SAMPLE RUN • FICTIONAL TEST ARTICLE</text>
+<rect x="32" y="70" width="1136" height="62" rx="8" fill="#fff2cc" stroke="#e8d79a"/>
+<text x="54" y="96" fill="#614f0c" font-family="Arial,sans-serif" font-size="15" font-weight="700">Possible title mismatch — review before editing</text>
+<text x="54" y="118" fill="#614f0c" font-family="Arial,sans-serif" font-size="13">A similarity score is a clue, not a verdict. Use the surrounding article context to decide.</text>
+<rect x="32" y="151" width="1136" height="478" rx="8" fill="#fff" stroke="#d6dce5"/>
+<rect x="48" y="171" width="1104" height="45" fill="#1f4e79"/>
+<text x="62" y="199" fill="#fff" font-family="Arial,sans-serif" font-size="13" font-weight="700">SOURCE ARTICLE / CONTEXT</text>
+<text x="510" y="199" fill="#fff" font-family="Arial,sans-serif" font-size="13" font-weight="700">CURRENT LINK LABEL</text>
+<text x="720" y="199" fill="#fff" font-family="Arial,sans-serif" font-size="13" font-weight="700">LIVE ARTICLE TITLE</text>
+<text x="1010" y="199" fill="#fff" font-family="Arial,sans-serif" font-size="13" font-weight="700">SIMILARITY</text>
+<rect x="48" y="216" width="1104" height="174" fill="#fff"/>
+<text x="62" y="246" fill="#0563c1" font-family="Arial,sans-serif" font-size="15" font-weight="700">Set up an event | Help Center</text>
+<text x="62" y="274" fill="#485365" font-family="Arial,sans-serif" font-size="13">“Before publishing, update the</text><text x="62" y="295" fill="#485365" font-family="Arial,sans-serif" font-size="13">registration page using the current</text><text x="62" y="316" fill="#485365" font-family="Arial,sans-serif" font-size="13">event settings. Edit your event</text><text x="62" y="337" fill="#485365" font-family="Arial,sans-serif" font-size="13">registration page for details.”</text>
+<text x="510" y="256" fill="#27364b" font-family="Arial,sans-serif" font-size="14">Edit your event</text><text x="510" y="278" fill="#27364b" font-family="Arial,sans-serif" font-size="14">registration page</text>
+<text x="720" y="256" fill="#27364b" font-family="Arial,sans-serif" font-size="14">Update event registration</text><text x="720" y="278" fill="#27364b" font-family="Arial,sans-serif" font-size="14">settings and attendee access</text>
+<rect x="1004" y="239" width="112" height="42" rx="6" fill="#fff2cc"/><text x="1060" y="266" text-anchor="middle" fill="#806000" font-family="Arial,sans-serif" font-size="16" font-weight="700">53%</text>
+<text x="62" y="601" fill="#596579" font-family="Arial,sans-serif" font-size="13">Destination: http://127.0.0.1:8001/answer/a202 • Note: Possible mismatch — review context</text></svg>
