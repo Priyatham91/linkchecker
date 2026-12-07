@@ -51,7 +51,7 @@ for _d in (INPUT_DIR, OUTPUT_DIR, LOG_DIR):
 # Flask app
 # ---------------------------------------------------------------------------
 
-from flask import Flask, Response, jsonify, render_template, request, send_file  # noqa: E402
+from flask import Flask, Response, jsonify, render_template, request, send_file, send_from_directory  # noqa: E402
 import markdown  # noqa: E402
 
 app = Flask(__name__, template_folder=str(BUNDLE_DIR / "templates"))
@@ -101,6 +101,13 @@ def guide() -> str:
     md = markdown.Markdown(extensions=["tables", "fenced_code", "toc"])
     html = md.convert(text)
     return render_template("guide.html", content=html, toc=md.toc)
+
+
+@app.route("/docs/screenshots/<path:filename>")
+def guide_screenshot(filename: str):
+    """Serve screenshots embedded in the README-based in-app guide."""
+    screenshot_dir = BUNDLE_DIR / "docs" / "screenshots"
+    return send_from_directory(str(screenshot_dir), filename)
 
 
 @app.route("/upload", methods=["POST"])

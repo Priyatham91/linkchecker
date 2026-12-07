@@ -19,7 +19,6 @@ Choose the option that fits how you received WebSlinger:
 - The hostname or hostnames for the help center you want to scan, set in `config.yaml`.
 
 This repository includes the Windows build files (`build_exe.bat` and `WebSlinger.spec`), but does not contain a prebuilt `WebSlinger.exe`. The build steps below create it under `dist\WebSlinger.exe`.
-
 The example domains in `config.yaml` are placeholders. Replace them with hostnames such as `help.example.org` (do not include `https://` or a path) before scanning. WebSlinger reads article titles from the pages themselves; spreadsheet title columns are ignored.
 
 ## Run WebSlinger
@@ -72,7 +71,6 @@ python -m pip install -r requirements.txt
 
 The finished executable is `dist\WebSlinger.exe`. Include that file in the release or distribution package for Windows users who do not have Python. The first run creates an editable `config.yaml` beside the executable.
 
-The **Build Windows executable** GitHub Actions workflow also builds this file on pushes to `main` or when run manually. It uploads `WebSlinger.exe` as a workflow artifact; it does not publish a GitHub release automatically.
 
 ## Scan your articles
 
@@ -105,13 +103,21 @@ WebSlinger normalizes the link label and title, then compares their character-le
 
 This is a review aid, not a correctness verdict. A descriptive link can intentionally use wording different from the target title, and a changed title may be too different for this heuristic to catch. Review the surrounding context before editing.
 
-### Report previews
+### WebSlinger interface screenshots
 
-These SVG previews use the results of an isolated sample run with fictional article content. They are illustrative redraws, not screenshots of the running app or scans of your real help center.
+These screenshots show an isolated sample run with fictional article data. They do not show a real help center or production URLs.
 
-![Illustrative WebSlinger dashboard report preview (fictional sample data)](docs/screenshots/dashboard-preview.svg)
+![WebSlinger article upload screen](docs/screenshots/scan-upload.png)
 
-![Illustrative WebSlinger Link Text Review preview (fictional sample data)](docs/screenshots/link-text-review-preview.svg)
+![WebSlinger scan-complete screen with sample results](docs/screenshots/scan-complete.png)
+
+### Report screenshots
+
+These are screenshots of the actual Excel report generated from an isolated sample run. The article content is fictional; the destination shown in Link Text Review is a local test URL.
+
+![WebSlinger sample report Dashboard tab](docs/screenshots/report-dashboard.png)
+
+![WebSlinger sample report Link Text Review tab showing a possible mismatch](docs/screenshots/link-text-review.png)
 
 ## What the statuses mean
 

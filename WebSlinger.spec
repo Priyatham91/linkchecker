@@ -1,7 +1,7 @@
 # -*- mode: python ; coding: utf-8 -*-
 from PyInstaller.utils.hooks import collect_data_files
 
-datas = [('templates', 'templates'), ('config.yaml', '.'), ('README.md', '.')]
+datas = [('templates', 'templates'), ('config.yaml', '.'), ('README.md', '.'), ('docs/screenshots', 'docs/screenshots')]
 datas += collect_data_files('openpyxl')
 
 

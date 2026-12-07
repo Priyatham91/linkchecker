@@ -53,6 +53,7 @@ pyinstaller ^
   --add-data "templates;templates" ^
   --add-data "config.yaml;." ^
   --add-data "README.md;." ^
+  --add-data "docs\screenshots;docs\screenshots" ^
   --hidden-import=bs4 ^
   --hidden-import=lxml ^
   --hidden-import=lxml.etree ^
