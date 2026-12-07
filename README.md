@@ -10,21 +10,34 @@ For linked help articles, WebSlinger can also compare the link label with the li
 
 ## Before you start
 
-You need:
+Choose the option that fits how you received WebSlinger:
 
-- Python 3.10 or later.
+- **Windows users without Python:** use the packaged `WebSlinger.exe`. It does not require Python to run.
+- **macOS/Linux users or developers:** run from source with Python 3.10 or later.
+- **Windows maintainers building the executable:** Python 3.11 or later is needed to build it.
 - An Excel (`.xlsx`) or CSV file with a **Live** or **Publish URL** column.
-- The hostname or hostnames for the help center you want to scan, configured in `config.yaml`.
+- The hostname or hostnames for the help center you want to scan, set in `config.yaml`.
 
-This repository does not include a packaged `WebSlinger.exe`. Run the app from source using the steps below.
+This repository includes the Windows build files (`build_exe.bat` and `WebSlinger.spec`), but does not contain a prebuilt `WebSlinger.exe`. The build steps below create it under `dist\WebSlinger.exe`.
 
 The example domains in `config.yaml` are placeholders. Replace them with hostnames such as `help.example.org` (do not include `https://` or a path) before scanning. WebSlinger reads article titles from the pages themselves; spreadsheet title columns are ignored.
 
 ## Run WebSlinger
 
+### Packaged Windows app (no Python required)
+
+Use the `WebSlinger.exe` provided with the release or distribution package. The executable is not included in this source checkout; see **Build the Windows executable** below if you are preparing a package.
+
+1. Double-click `WebSlinger.exe`.
+2. On first launch, WebSlinger creates a `config.yaml` file next to the executable. Edit its `internal_domains` values to match your help center before scanning.
+3. Your browser opens at `http://127.0.0.1:5000`. If it does not, enter that address in your browser.
+4. Upload your article list, select **Start Scan**, then select **Download Report** when the scan finishes.
+
+Keep the console window open while using the app. Closing it stops the local server. WebSlinger runs locally and does not upload your spreadsheet or report to a separate service.
+
 ### Run from source
 
-From the repository folder, create a virtual environment, install the dependencies, and start WebSlinger.
+This option is for macOS/Linux users and developers. From the repository folder, create a virtual environment, install the dependencies, and start WebSlinger.
 
 On macOS or Linux:
 
@@ -44,9 +57,22 @@ py -m pip install -r requirements.txt
 py app.py
 ```
 
-Keep the terminal window open while using the app. Then open `http://127.0.0.1:5000` in your browser. Upload your article list, select **Start Scan**, and select **Download Report** when the scan finishes. Press Ctrl+C in the terminal to stop WebSlinger.
+Open `http://127.0.0.1:5000`, upload your article list, and select **Start Scan**. Press Ctrl+C in the terminal to stop WebSlinger.
 
-WebSlinger runs locally and makes web requests to the source articles and configured internal destinations. It does not upload the spreadsheet or report to a separate service.
+### Build the Windows executable
+
+On a Windows build machine with Python 3.11 or later, install the project dependencies and run the included build script:
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+.\build_exe.bat
+```
+
+The finished executable is `dist\WebSlinger.exe`. Include that file in the release or distribution package for Windows users who do not have Python. The first run creates an editable `config.yaml` beside the executable.
+
+The **Build Windows executable** GitHub Actions workflow also builds this file on pushes to `main` or when run manually. It uploads `WebSlinger.exe` as a workflow artifact; it does not publish a GitHub release automatically.
 
 ## Scan your articles
 
