@@ -15,6 +15,7 @@ import time
 import webbrowser
 from dataclasses import asdict
 from pathlib import Path
+from werkzeug.utils import secure_filename
 
 # ---------------------------------------------------------------------------
 # Path resolution — works both in development and in a PyInstaller bundle
@@ -121,11 +122,18 @@ def upload():
         _scan_active = False
         return jsonify({"error": "Empty filename"}), 400
 
-    upload_path = INPUT_DIR / f.filename
+    safe_name = secure_filename(f.filename)
+    if not safe_name or Path(safe_name).suffix.lower() not in {".xlsx", ".csv"}:
+        _scan_active = False
+        return jsonify({"error": "Upload an .xlsx or .csv article list."}), 400
+    upload_path = (INPUT_DIR / safe_name).resolve()
+    if upload_path.parent != INPUT_DIR.resolve():
+        _scan_active = False
+        return jsonify({"error": "Invalid upload filename."}), 400
     f.save(str(upload_path))
 
     threading.Thread(target=_do_scan, args=(upload_path,), daemon=True).start()
-    return jsonify({"status": "started", "filename": f.filename})
+    return jsonify({"status": "started", "filename": safe_name})
 
 
 @app.route("/progress")

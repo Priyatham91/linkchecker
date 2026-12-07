@@ -21,6 +21,7 @@ class ExtractedLink:
     link_text: str
     raw_href: str
     absolute_url: str
+    context: str = ""
 
 
 def _find_content_root(soup: BeautifulSoup) -> Tag:
@@ -83,6 +84,7 @@ def extract_internal_links(
             link_text=link_text,
             raw_href=raw_href,
             absolute_url=clean_url,
+            context=(tag.find_parent(["p", "li", "td", "th"]).get_text(" ", strip=True)[:500] if tag.find_parent(["p", "li", "td", "th"]) else link_text),
         ))
 
     logger.debug("Extracted %d unique internal links from %s", len(links), base_url)

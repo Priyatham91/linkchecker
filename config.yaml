@@ -1,12 +1,8 @@
-# CodeSearch code-search integration.
-# Set to your internal CodeSearch base URL to add "Search in CodeSearch" links in the report.
-# Leave blank to disable the CodeSearch columns.
-codesearch_base_url: "https://codesearch.example.com/results"
-
+# Set these to the hostnames of the help center you want to scan.
+# These example domains are placeholders and must be changed for your site.
 internal_domains:
-  - www.exampleco.com
-  - exampleco.com
-  - help.exampleco.com
+  - help.example.com
+  - example.com
 
 max_workers: 5
 

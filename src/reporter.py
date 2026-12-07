@@ -14,12 +14,12 @@ from __future__ import annotations
 import json
 import logging
 import re
+from difflib import SequenceMatcher
 from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
-from urllib.parse import quote
 
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
@@ -77,6 +77,8 @@ class LinkRecord:
     status_code: Optional[int]
     classification: str
     final_url: str
+    target_title: Optional[str] = None
+    link_context: str = ""
 
 
 @dataclass
@@ -162,50 +164,6 @@ def _notice(ws, row: int, text: str, ncols: int, bg: str, fg: str) -> None:
     cell.fill = _fill(bg)
     cell.alignment = _left(wrap=True)
     ws.row_dimensions[row].height = 28
-
-
-# ---------------------------------------------------------------------------
-# CodeSearch code-search helpers
-# ---------------------------------------------------------------------------
-
-def _codesearch_query(url: str) -> Optional[str]:
-    """Return the CodeSearch search query string for a given URL.
-
-    - New alphanumeric IDs  (e.g. a1342134) → '/answer/a1342134'
-    - Old numeric IDs       (e.g. 1342134)  → '1342134'
-    Returns None when no article ID can be extracted.
-    """
-    # New format: /a followed by 5+ digits anywhere in the path
-    m = re.search(r'/(a\d{5,})(?:[/?#]|$)', url)
-    if m:
-        aid = m.group(1)
-        return f"/answer/{aid}"
-    # Old format: a standalone 5+ digit segment
-    m = re.search(r'/(\d{5,})(?:[/?#]|$)', url)
-    if m:
-        return f"/answer/{m.group(1)}"
-    return None
-
-
-def _make_codesearch_url(base: str, query: str) -> str:
-    return f"{base}?query={quote(query, safe='')}"
-
-
-def _codesearch_cell(ws, row: int, col: int, url: str, codesearch_base_url: str, bg: Optional[str] = None) -> None:
-    """Write a 'Search in CodeSearch' hyperlink cell, or a dash when no ID is found."""
-    query = _codesearch_query(url)
-    if query:
-        cell = ws.cell(row=row, column=col, value="🔍 Search CodeSearch")
-        cell.hyperlink = _make_codesearch_url(codesearch_base_url, query)
-        cell.font = _font(color=C["link_fg"])
-        cell.alignment = _left()
-    else:
-        cell = ws.cell(row=row, column=col, value="—")
-        cell.font = _font(color="999999")
-        cell.alignment = _left()
-    if bg:
-        cell.fill = _fill(bg)
-    cell.border = _thin_border()
 
 
 # ---------------------------------------------------------------------------
@@ -362,32 +320,28 @@ _ACTIONS = {
 }
 
 
-def _write_fix_now(wb: Workbook, broken: List[LinkRecord], codesearch_base_url: str = "") -> None:
+def _write_fix_now(wb: Workbook, broken: List[LinkRecord]) -> None:
     ws = wb.create_sheet("Fix Now")
     ws.sheet_view.showGridLines = False
 
-    codesearch_on = bool(codesearch_base_url)
-    title_end = "F1" if codesearch_on else "E1"
-    ws.merge_cells(f"A1:{title_end}")
-    t = ws.cell(row=1, column=1, value="FIX NOW — Broken Links")
-    t.font = _font(bold=True, color="FFFFFF", size=14)
-    t.fill = _fill(C["broken_header"])
-    t.alignment = _left()
+    ws.merge_cells("A1:E1")
+    title = ws.cell(row=1, column=1, value="FIX NOW — Broken Links")
+    title.font = _font(bold=True, color="FFFFFF", size=14)
+    title.fill = _fill(C["broken_header"])
+    title.alignment = _left()
     ws.row_dimensions[1].height = 32
 
     _notice(ws, 2,
             "These links point to pages that no longer exist. "
             "Open each article and remove or replace the link.",
-            6 if codesearch_on else 5, "FFF0F0", C["broken_header"])
+            5, "FFF0F0", C["broken_header"])
 
     if not broken:
-        ws.merge_cells(f"A4:{'F4' if codesearch_on else 'E4'}")
+        ws.merge_cells("A4:D4")
         ws.cell(row=4, column=1, value="No broken links found.").font = _font(color="375623", bold=True)
         return
 
     headers = ["Article", "Link Text", "Broken URL", "Action"]
-    if codesearch_on:
-        headers.append("Search in CodeSearch")
     _write_header_row(ws, 4, headers, C["broken_header"])
 
     for i, r in enumerate(sorted(broken, key=lambda x: x.source_article_title), start=5):
@@ -400,17 +354,11 @@ def _write_fix_now(wb: Workbook, broken: List[LinkRecord], codesearch_base_url: 
         ws.cell(row=i, column=3).fill = _fill(bg)
         ws.cell(row=i, column=3).border = _thin_border()
         _plain_cell(ws, i, 4, _ACTIONS.get(r.classification, r.classification), bg, wrap=True)
-        if codesearch_on:
-            _codesearch_cell(ws, i, 5, r.destination_url, codesearch_base_url, bg)
         ws.row_dimensions[i].height = 36
 
     ws.freeze_panes = "A5"
-    last_col = "E" if codesearch_on else "D"
-    ws.auto_filter.ref = f"A4:{last_col}{4 + len(broken)}"
-    widths = {"A": 40, "B": 30, "C": 55, "D": 52}
-    if codesearch_on:
-        widths["E"] = 22
-    _set_col_widths(ws, widths)
+    ws.auto_filter.ref = f"A4:D{4 + len(broken)}"
+    _set_col_widths(ws, {"A": 40, "B": 30, "C": 55, "D": 52})
 
 
 def _write_update_links(wb: Workbook, redirects: List[LinkRecord]) -> None:
@@ -526,6 +474,34 @@ def _write_all_issues(wb: Workbook, records: List[LinkRecord]) -> None:
 
 
 # ---------------------------------------------------------------------------
+_GENERIC_LABELS = {"learn more", "read more", "click here", "here", "more"}
+
+def _write_link_text_review(wb: Workbook, records: List[LinkRecord]) -> None:
+    ws = wb.create_sheet("Link Text Review")
+    headers = ["Source Article", "Current Link Text", "Article Context", "Destination URL", "Live Target Title", "Similarity", "Review Note"]
+    _write_header_row(ws, 1, headers, C["title_bg"])
+    candidates = []
+    for rec in records:
+        label, target = (rec.link_text or "").strip(), (rec.target_title or "").strip()
+        norm = lambda value: re.sub(r"[^a-z0-9]+", " ", value.lower()).strip()
+        a, b = norm(label), norm(target)
+        if not a or not b or a in _GENERIC_LABELS or min(len(a), len(b)) < 12 or a == b:
+            continue
+        if rec.classification not in {"OK", "Redirect"}: continue
+        score = SequenceMatcher(None, a, b).ratio()
+        if 0.45 <= score < 0.97: candidates.append((rec, score))
+    for row, (rec, score) in enumerate(sorted(candidates, key=lambda x: -x[1]), start=2):
+        _plain_cell(ws, row, 1, rec.source_article_title, wrap=True)
+        _plain_cell(ws, row, 2, rec.link_text, wrap=True)
+        _plain_cell(ws, row, 3, rec.link_context, wrap=True)
+        _hyperlink_cell(ws, row, 4, rec.destination_url, rec.destination_url)
+        _plain_cell(ws, row, 5, rec.target_title, wrap=True)
+        _plain_cell(ws, row, 6, f"{score:.0%}")
+        _plain_cell(ws, row, 7, "Possible mismatch — review context")
+    if not candidates: ws.cell(row=2, column=1, value="No possible stale title labels found.")
+    ws.freeze_panes = "A2"
+    _set_col_widths(ws, {"A": 36, "B": 30, "C": 52, "D": 48, "E": 40, "F": 12, "G": 38})
+
 # Public entry point
 # ---------------------------------------------------------------------------
 
@@ -534,24 +510,24 @@ def write_report(
     stats: SummaryStats,
     output_dir: Path,
     source_file: str = "",
-    codesearch_base_url: str = "",
 ) -> None:
     """Write broken_links.xlsx and summary.json to output_dir."""
     output_dir.mkdir(parents=True, exist_ok=True)
 
     broken   = [r for r in records if r.classification in BROKEN]
     redirects = [r for r in records if r.classification in REDIRECTS]
-    review   = [r for r in records if r.classification in REVIEW]
+    review   = [r for r in records if r.classification in REVIEW or r.classification.startswith("HTTP ")]
     total_issues = len(broken) + len(redirects) + len(review)
 
     wb = Workbook()
     wb.remove(wb.active)  # remove default blank sheet
 
     _write_dashboard(wb, stats, broken, redirects, review, source_file)
-    _write_fix_now(wb, broken, codesearch_base_url)
+    _write_fix_now(wb, broken)
     _write_update_links(wb, redirects)
     _write_needs_review(wb, review)
     _write_all_issues(wb, records)
+    _write_link_text_review(wb, records)
 
     xlsx_path = output_dir / "broken_links.xlsx"
     wb.save(xlsx_path)

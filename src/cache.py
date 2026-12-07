@@ -24,7 +24,7 @@ from typing import Dict, Optional, Tuple
 
 
 class ValidationResult:
-    __slots__ = ("status_code", "classification", "final_url", "response_time_ms")
+    __slots__ = ("status_code", "classification", "final_url", "response_time_ms", "page_title")
 
     def __init__(
         self,
@@ -32,11 +32,13 @@ class ValidationResult:
         classification: str,
         final_url: str,
         response_time_ms: float,
+        page_title: Optional[str] = None,
     ) -> None:
         self.status_code = status_code
         self.classification = classification
         self.final_url = final_url
         self.response_time_ms = response_time_ms
+        self.page_title = page_title
 
     def __repr__(self) -> str:  # pragma: no cover
         return (

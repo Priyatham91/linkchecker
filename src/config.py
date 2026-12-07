@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from http.cookies import SimpleCookie
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import List, Optional
@@ -22,8 +23,15 @@ class AppConfig:
     retry_attempts: int = 2
     request_delay_ms: int = 0
     user_agent: str = "WebSlinger/1.0"
-    session_cookie: Optional[str] = None
-    codesearch_base_url: str = ""
+    session_cookie: Optional[str] = field(default=None, repr=False)
+
+    def apply_session_cookie(self, session) -> None:
+        if not self.session_cookie: return
+        parsed = SimpleCookie()
+        parsed.load(self.session_cookie)
+        for domain in self.internal_domains:
+            for name, morsel in parsed.items():
+                session.cookies.set(name, morsel.value, domain=domain, path="/")
 
     def is_internal(self, hostname: str) -> bool:
         """Return True if *hostname* matches any configured internal domain."""
@@ -53,7 +61,6 @@ def load_config(path: Path | str = DEFAULT_CONFIG_PATH) -> AppConfig:
         request_delay_ms=int(raw.get("request_delay_ms", 0)),
         user_agent=str(raw.get("user_agent", "WebSlinger/1.0")),
         session_cookie=raw.get("session_cookie") or None,
-        codesearch_base_url=str(raw.get("codesearch_base_url", "") or ""),
     )
     logger.debug("Config loaded from %s: %s", path, cfg)
     return cfg

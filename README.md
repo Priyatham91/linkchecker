@@ -23,20 +23,17 @@ You don't need to install Python or any other software. WebSlinger runs as a sta
 2. Wait a few seconds. Your browser opens automatically to `http://127.0.0.1:5000`.
 3. If your browser doesn't open, go to that address yourself.
 
-WebSlinger runs entirely on your computer. It doesn't send your data anywhere else.
+WebSlinger runs on your computer and makes web requests to the source articles and internal destinations you ask it to scan. It does not upload the spreadsheet or report to a separate service.
 
 > **Note:** Keep the command window open while you use WebSlinger. Closing it stops the program.
 
 ## Prepare your article list
 
-1. Download a list of articles from the CCMS.
-2. Delete all columns except:
-   - **URN ID**
-   - **Title** of the article
-   - **Live** or **Publish URL** of the article
+1. Export a list of articles from your content management system.
+2. Keep the **Live** or **Publish URL** column containing the articles to scan.
 3. Save the file as Excel (`.xlsx`) or CSV.
 
-WebSlinger only reads the **Publish URL** (or **Live URL**) column to know which articles to scan. Keeping URN ID and Title in the file is fine — WebSlinger ignores columns it doesn't need.
+Other spreadsheet columns are ignored. WebSlinger reads each scanned source article's title from the page itself. Before scanning, set `internal_domains` in `config.yaml` to the hostnames used by your help center; the example values are placeholders.
 
 ## Scan your articles
 
@@ -51,7 +48,7 @@ A scan of 100 articles typically takes a few minutes. Larger lists take longer, 
 
 ## Read the report
 
-The report is an Excel file with five tabs. Open the tabs in this order:
+The report is an Excel file with six tabs. Open the tabs in this order:
 
 ### 1. Dashboard
 
@@ -60,8 +57,6 @@ Your starting point. Shows how many articles you scanned, how many links had iss
 ### 2. Fix Now
 
 Links that are confirmed broken or removed. **Start here.** These links return an error every time someone clicks them, so they have the biggest impact on your readers.
-
-If your team has CodeSearch code search set up, this tab also shows a **Search in CodeSearch** link for each broken link, so you can check whether anything in code still references it before removing it from the article.
 
 ### 3. Update Links
 
@@ -74,6 +69,10 @@ Links WebSlinger couldn't confirm automatically — for example, a page that req
 ### 5. All Issues (Raw)
 
 Every issue in one place, without formatting. Use this tab if you want to filter, sort, or copy data into another tool.
+
+### 6. Link Text Review
+
+Possible stale link labels compared with the live title fetched from each linked help article. The spreadsheet only supplies source articles to scan; linked destination titles are fetched from those destination pages. Similarity is a clue, not a verdict, so check surrounding context before editing. Generic labels and pages without a readable article title are skipped.
 
 ## What the statuses mean
 

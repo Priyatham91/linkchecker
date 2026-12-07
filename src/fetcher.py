@@ -102,8 +102,7 @@ def _get_session(cfg: AppConfig) -> requests.Session:
         adapter = HTTPAdapter(max_retries=retry)
         session = requests.Session()
         session.headers.update({"User-Agent": cfg.user_agent})
-        if cfg.session_cookie:
-            session.headers.update({"Cookie": cfg.session_cookie})
+        cfg.apply_session_cookie(session)
         session.mount("https://", adapter)
         session.mount("http://", adapter)
         _thread_local.fetcher_session = session

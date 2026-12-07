@@ -8,6 +8,8 @@ import time
 from typing import Optional
 
 import requests
+from bs4 import BeautifulSoup
+from urllib.parse import urlparse
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
@@ -72,38 +74,41 @@ def _get_session(cfg: AppConfig) -> requests.Session:
         adapter = HTTPAdapter(max_retries=retry)
         session = requests.Session()
         session.headers.update({"User-Agent": cfg.user_agent})
-        if cfg.session_cookie:
-            session.headers.update({"Cookie": cfg.session_cookie})
+        cfg.apply_session_cookie(session)
         session.mount("https://", adapter)
         session.mount("http://", adapter)
         _thread_local.validator_session = session
     return session
 
 
-def _do_request(url: str, cfg: AppConfig) -> tuple[Optional[int], str, Optional[str], bool]:
-    """Perform HEAD (-> GET fallback) and return (status_code, final_url, error, was_redirected)."""
+def _do_request(url: str, cfg: AppConfig) -> tuple[Optional[int], str, Optional[str], bool, Optional[str]]:
+    """Check a URL and read a live title for help article destinations."""
     session = _get_session(cfg)
     if cfg.request_delay_ms > 0:
         time.sleep(cfg.request_delay_ms / 1000)
     try:
-        response = session.head(url, timeout=cfg.request_timeout, allow_redirects=True)
+        path = urlparse(url).path.lower()
+        is_article = "/answer/" in path or "/article/" in path or "/articles/" in path
+        response = (session.get(url, timeout=cfg.request_timeout, allow_redirects=True) if is_article else session.head(url, timeout=cfg.request_timeout, allow_redirects=True))
         if response.status_code == 405:
             response = session.get(url, timeout=cfg.request_timeout, allow_redirects=True)
         was_redirected = response.url.rstrip("/") != url.rstrip("/")
-        return response.status_code, response.url, None, was_redirected
-
+        page_title = None
+        if is_article and response.status_code == 200 and not _is_login_wall(response.url):
+            soup = BeautifulSoup(response.text, "lxml")
+            heading, title_tag = soup.find("h1"), soup.find("title")
+            page_title = heading.get_text(" ", strip=True) if heading else (title_tag.get_text(" ", strip=True) if title_tag else None)
+            if page_title: page_title = page_title.strip()[:300]
+        return response.status_code, response.url, None, was_redirected, page_title
     except requests.exceptions.Timeout:
         logger.warning("Timeout validating: %s", url)
-        return None, url, "Timeout", False
-
+        return None, url, "Timeout", False, None
     except requests.exceptions.ConnectionError as exc:
         logger.warning("Connection error validating %s: %s", url, exc)
-        return None, url, f"ConnectionError: {exc}", False
-
+        return None, url, "ConnectionError: " + str(exc), False, None
     except Exception as exc:
         logger.error("Unexpected error validating %s: %s", url, exc)
-        return None, url, str(exc), False
-
+        return None, url, str(exc), False, None
 
 def validate_url(url: str, cfg: AppConfig, cache: URLCache) -> ValidationResult:
     """Validate a single destination URL, using the cache to avoid duplicate requests.
@@ -126,7 +131,7 @@ def validate_url(url: str, cfg: AppConfig, cache: URLCache) -> ValidationResult:
 
     # This thread owns the computation
     t0 = time.monotonic()
-    status_code, final_url, error, was_redirected = _do_request(url, cfg)
+    status_code, final_url, error, was_redirected, page_title = _do_request(url, cfg)
     elapsed_ms = (time.monotonic() - t0) * 1000
 
     result = ValidationResult(
@@ -134,6 +139,7 @@ def validate_url(url: str, cfg: AppConfig, cache: URLCache) -> ValidationResult:
         classification=_classify(status_code, error, was_redirected, final_url),
         final_url=final_url,
         response_time_ms=round(elapsed_ms, 1),
+        page_title=page_title,
     )
     cache.complete(url, result)
     logger.debug("Validated %s -> %s (%s ms)", url, result.classification, result.response_time_ms)

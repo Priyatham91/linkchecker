@@ -202,6 +202,8 @@ def _phase4_assemble(tasks: List[_LinkTask], cache: URLCache) -> List[LinkRecord
             status_code=result.status_code,
             classification=result.classification,
             final_url=result.final_url,
+            target_title=result.page_title,
+            link_context=task.link.context,
         ))
     return records
 
@@ -278,8 +280,7 @@ def run(
         stats.timeouts, stats.articles_with_issues,
     )
 
-    write_report(all_records, stats, output_dir, source_file=input_file.name,
-                 codesearch_base_url=cfg.codesearch_base_url)
+    write_report(all_records, stats, output_dir, source_file=input_file.name)
     logger.info("Outputs written to: %s", output_dir)
     return stats
 

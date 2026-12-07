@@ -72,6 +72,7 @@ def test_xlsx_has_expected_sheets(tmp_path):
     assert "Update Links" in wb.sheetnames
     assert "Needs Review" in wb.sheetnames
     assert "All Issues (Raw)" in wb.sheetnames
+    assert "Link Text Review" in wb.sheetnames
 
 
 def test_fix_now_contains_broken_records(tmp_path):
@@ -114,22 +115,4 @@ def test_empty_records_creates_valid_xlsx(tmp_path):
     write_report([], SummaryStats(), tmp_path)
     assert (tmp_path / "broken_links.xlsx").exists()
 
-
-def test_fix_now_shows_manual_codesearch_link_when_configured(tmp_path):
-    records = _make_records()
-    records[0].destination_url = "https://help.example.com/help/exampleco/answer/a123456/"
-    write_report(records, SummaryStats(), tmp_path,
-                 codesearch_base_url="https://codesearch.example.com/results")
-    wb = openpyxl.load_workbook(tmp_path / "broken_links.xlsx")
-    ws = wb["Fix Now"]
-    values = [str(c.value or "") for row in ws.iter_rows(min_row=5) for c in row]
-    assert any("search codesearch" in v.lower() for v in values)
-
-
-def test_fix_now_has_no_codesearch_column_when_not_configured(tmp_path):
-    write_report(_make_records(), SummaryStats(), tmp_path, codesearch_base_url="")
-    wb = openpyxl.load_workbook(tmp_path / "broken_links.xlsx")
-    ws = wb["Fix Now"]
-    headers = [c.value for c in next(ws.iter_rows(min_row=4, max_row=4))]
-    assert "Search in CodeSearch" not in headers
 
