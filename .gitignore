@@ -1,2 +1,9 @@
 logs/*.log
 Session location.txt
+
+# Local inputs, results and build output
+input/
+output/
+build/
+__pycache__/
+*.pyc
